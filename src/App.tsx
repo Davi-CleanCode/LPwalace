@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useTransform } from 'motion/react'
 
-const WHATSAPP_NUMBER = '5511949460309'
+const WHATSAPP_NUMBER = '5511974862491'
 const WHATSAPP_MSG = encodeURIComponent('Olá, Walace! Gostaria de saber mais sobre o atendimento psicológico online.')
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MSG}`
 
 const HERO_IMG =
   'https://images.unsplash.com/photo-1714976694468-1dab37879a76?w=1800&h=1200&fit=crop&auto=format'
 
-const WALACE_IMG = '/walace02.jpg'
+const WALACE_IMG = '/walace02-recorte.jpg'
 
 const SERVICES = [
   { number: '01', label: 'Identidade', short: 'Autoconhecimento', desc: 'Autoconhecimento e construção de uma identidade sólida e autêntica.' },
@@ -44,8 +44,6 @@ function useInView(threshold = 0.2) {
 }
 
 export default function App() {
-  const [aware, setAware] = useState(false)
-  const [checked, setChecked] = useState(false)
 
   const ctaSection = useInView(0.2)
   const storyRef = useRef<HTMLDivElement>(null)
@@ -90,7 +88,14 @@ export default function App() {
     sceneProgressMotion.set(sceneProgress)
   }, [sceneProgress, sceneProgressMotion])
 
-  const scrollProgress = sceneProgressMotion
+  // A cena ficou mais longa (580vh) só para os cards de "Como posso ajudar"
+  // passarem ~3x mais devagar. O remapeamento mantém a velocidade das outras
+  // etapas igual e preserva todos os pontos de animação abaixo.
+  const scrollProgress = useTransform(
+    sceneProgressMotion,
+    [0, 0.425, 0.9875, 1],
+    [0, 0.68, 0.98, 1]
+  )
 
   // HERO
   const heroOpacity = useTransform(scrollProgress, [0, 0.22, 0.34], [1, 1, 0])
@@ -187,14 +192,6 @@ export default function App() {
     [1, 0.7, 0]
   )
 
-  function handleAware() {
-    if (!checked) return
-    setAware(true)
-    window.setTimeout(() => {
-      window.open(WHATSAPP_URL, '_blank', 'noopener,noreferrer')
-    }, 600)
-  }
-
   return (
     <>
 
@@ -265,7 +262,7 @@ export default function App() {
             {/* A imagem passa a ocupar seu próprio bloco no mobile.
               Assim ela nunca fica por cima do texto. */}
             <div className="mt-8 flex justify-center">
-              <div className="aspect-[736/920] w-[min(72vw,320px)] overflow-hidden rounded-[26px] shadow-[0_25px_60px_rgba(0,0,0,.18)]">
+              <div className="aspect-[442/640] w-[min(64vw,285px)] overflow-hidden rounded-[26px] shadow-[0_25px_60px_rgba(0,0,0,.18)]">
                 <img
                   src={WALACE_IMG}
                   alt="Walace, psicólogo clínico"
@@ -351,10 +348,10 @@ export default function App() {
           </div>
         </section>
 
-        <section id="valor-mobile" className="bg-[#eaf7ed] px-6 py-16">
+        <section id="agendar-mobile" className="bg-[#eaf7ed] px-6 py-16">
           <div className="mx-auto max-w-xl text-center">
             <p className="mb-4 text-xs font-medium uppercase tracking-widest text-[#3a7d52]">
-              Investimento
+              Agendamento
             </p>
 
             <h2
@@ -363,39 +360,23 @@ export default function App() {
             >
               Consulta individual
               <br />
-              <span className="text-[#2d6a46]">R$ 120 / sessão</span>
+              <span className="text-[#2d6a46]">online e sigilosa</span>
             </h2>
 
             <p className="mt-5 text-[0.95rem] leading-relaxed text-[#3a3f36]">
-              Sessões de 50 minutos, agenda flexível e sigilo total. Atendimento psicológico individual, com sessões de 50 minutos.
+              Atendimento psicológico individual, com sessões de 50 minutos, agenda flexível e sigilo total. Fale comigo pelo WhatsApp e agende o seu horário.
             </p>
 
             <div className="mt-8 rounded-2xl border border-[#c5e8ce] bg-white p-6 text-left shadow-sm">
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={(event) => setChecked(event.target.checked)}
-                  className="mt-1 h-5 w-5 flex-shrink-0 rounded"
-                  style={{ accentColor: '#2d6a46' }}
-                />
-                <span className="text-sm leading-snug text-[#3a3f36]">
-                  Estou ciente de que o valor da consulta é de <strong className="text-[#111410]">R$ 120</strong> por sessão e desejo prosseguir com o agendamento.
-                </span>
-              </label>
 
-              <button
-                onClick={handleAware}
-                disabled={!checked}
-                className="mt-6 w-full rounded-xl py-4 text-base font-medium tracking-wide transition-all duration-300"
-                style={{
-                  background: checked ? '#2d6a46' : '#c5e8ce',
-                  color: checked ? '#fff' : '#6aab82',
-                  cursor: checked ? 'pointer' : 'not-allowed',
-                }}
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full rounded-xl bg-[#2d6a46] py-4 text-center text-base font-medium tracking-wide text-white transition-all duration-300 hover:bg-[#24573a]"
               >
-                {aware ? 'Redirecionando para o WhatsApp…' : 'Quero agendar minha consulta →'}
-              </button>
+                Quero agendar minha consulta →
+              </a>
             </div>
           </div>
         </section>
@@ -419,7 +400,7 @@ export default function App() {
               <a href="mailto:contato@drwalace.com.br" className="transition-colors hover:text-[#d4edda]">
                 E-mail
               </a>
-              <a href="#valor-mobile" className="transition-colors hover:text-[#d4edda]">
+              <a href="#agendar-mobile" className="transition-colors hover:text-[#d4edda]">
                 Agendar
               </a>
             </div>
@@ -433,7 +414,7 @@ export default function App() {
         className="hidden md:block relative min-h-screen bg-[#07150d] text-[#111410]"
         style={{ fontFamily: "'Outfit', sans-serif", overflowX: "clip" }}
       >
-        <section ref={storyRef} className="relative h-[400vh] bg-[#07150d]">
+        <section ref={storyRef} className="relative h-[580vh] bg-[#07150d]">
           <div className="sticky top-0 z-10 h-screen overflow-hidden bg-[#07150d]" style={{ isolation: "isolate" }}>
 
             <motion.div
@@ -515,14 +496,13 @@ export default function App() {
                 scale: doctorScale,
                 opacity: doctorOpacity,
               }}
-              className="absolute right-[2vw] top-1/2 z-50 aspect-[736/920] w-[180px] -translate-y-1/2 overflow-hidden rounded-[30px] bg-[#111410] p-2 shadow-[0_35px_90px_rgba(0,0,0,.32)] will-change-transform md:right-[4vw] md:w-[240px] lg:right-[5vw] lg:w-[315px]"
+              className="absolute right-[2vw] top-1/2 z-50 aspect-[442/640] w-[165px] -translate-y-1/2 overflow-hidden rounded-[24px] shadow-[0_30px_70px_rgba(0,0,0,.22)] will-change-transform md:right-[4vw] md:w-[220px] lg:right-[5vw] lg:w-[290px] xl:right-auto xl:left-[calc(50%+150px)]"
             >
               <img
                 src={WALACE_IMG}
                 alt="Psicologo Walace, psicólogo clínico"
-                className="h-full w-full rounded-[23px] object-cover object-top"
+                className="h-full w-full object-cover object-top"
               />
-              <div className="pointer-events-none absolute inset-2 rounded-[23px] border border-white/15" />
             </motion.div>
 
             <motion.div
@@ -651,9 +631,9 @@ export default function App() {
           </div>
         </section >
 
-        <section id="valor" className="min-h-screen bg-[#eaf7ed] px-6 py-24" style={{ backgroundColor: '#eaf7ed' }}>
+        <section id="agendar" className="min-h-screen bg-[#eaf7ed] px-6 py-24" style={{ backgroundColor: '#eaf7ed' }}>
           <div className="mx-auto max-w-xl text-center">
-            <p className="mb-4 text-xs font-medium uppercase tracking-widest text-[#3a7d52]">Investimento</p>
+            <p className="mb-4 text-xs font-medium uppercase tracking-widest text-[#3a7d52]">Agendamento</p>
 
             <h2
               className="text-[clamp(1.8rem,4vw,2.6rem)] font-semibold leading-tight"
@@ -661,39 +641,23 @@ export default function App() {
             >
               Consulta individual
               <br />
-              <span className="text-[#2d6a46]">R$ 120 / sessão</span>
+              <span className="text-[#2d6a46]">online e sigilosa</span>
             </h2>
 
             <p className="mt-5 text-[0.97rem] leading-relaxed text-[#3a3f36]">
-              Sessões de 50 minutos, agenda flexível e sigilo total. Atendimento psicológico individual, com sessões de 50 minutos.
+              Atendimento psicológico individual, com sessões de 50 minutos, agenda flexível e sigilo total. Fale comigo pelo WhatsApp e agende o seu horário.
             </p>
 
             <div className="mt-10 rounded-2xl border border-[#c5e8ce] bg-white p-8 shadow-sm">
-              <label className="flex cursor-pointer items-start gap-3 text-left">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={(event) => setChecked(event.target.checked)}
-                  className="mt-1 h-5 w-5 flex-shrink-0 rounded"
-                  style={{ accentColor: '#2d6a46' }}
-                />
-                <span className="text-sm leading-snug text-[#3a3f36]">
-                  Estou ciente de que o valor da consulta é de <strong className="text-[#111410]">R$ 120</strong> por sessão e desejo prosseguir com o agendamento.
-                </span>
-              </label>
 
-              <button
-                onClick={handleAware}
-                disabled={!checked}
-                className="mt-6 w-full rounded-xl py-4 text-base font-medium tracking-wide transition-all duration-300"
-                style={{
-                  background: checked ? '#2d6a46' : '#c5e8ce',
-                  color: checked ? '#fff' : '#6aab82',
-                  cursor: checked ? 'pointer' : 'not-allowed',
-                }}
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full rounded-xl bg-[#2d6a46] py-4 text-center text-base font-medium tracking-wide text-white transition-all duration-300 hover:bg-[#24573a]"
               >
-                {aware ? 'Redirecionando para o WhatsApp…' : 'Quero agendar minha consulta →'}
-              </button>
+                Quero agendar minha consulta →
+              </a>
             </div>
           </div>
         </section>
@@ -713,7 +677,7 @@ export default function App() {
             <div className="flex gap-6">
               <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#d4edda]">WhatsApp</a>
               <a href="mailto:contato@drwalace.com.br" className="transition-colors hover:text-[#d4edda]">E-mail</a>
-              <a href="#valor" className="transition-colors hover:text-[#d4edda]">Agendar</a>
+              <a href="#agendar" className="transition-colors hover:text-[#d4edda]">Agendar</a>
             </div>
 
             <p>© 2026 Psicologo Walace · Todos os direitos reservados</p>
